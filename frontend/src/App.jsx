@@ -1,35 +1,57 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useState } from 'react'
+import Home from './pages/home'
+import Results from './pages/results'
+import { getMockResults } from './data/mockresults'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [result, setResult] = useState(null)
+  const [page, setPage] = useState('home')
+  const [loading, setLoading] = useState(false)
+
+  const handleSearch = (suggestedQuery) => {
+    const searchText = (suggestedQuery ?? query).trim()
+
+    if (!searchText || loading) return
+
+    setQuery(searchText)
+    setPage('results')
+    setLoading(true)
+    setResult(null)
+
+    // Temporary demo delay. Backend will replace this later.
+    setTimeout(() => {
+      setResult(getMockResults(searchText))
+      setLoading(false)
+    }, 900)
+  }
+
+  const goHome = () => {
+    setPage('home')
+    setResult(null)
+    setLoading(false)
+  }
+
+  if (page === 'results') {
+    return (
+      <Results
+        query={query}
+        setQuery={setQuery}
+        result={result}
+        onSearch={handleSearch}
+        onHome={goHome}
+        loading={loading}
+      />
+    )
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <Home
+      query={query}
+      setQuery={setQuery}
+      onSearch={handleSearch}
+      loading={loading}
+    />
   )
 }
-
-export default App
